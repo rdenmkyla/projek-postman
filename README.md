@@ -1,8 +1,8 @@
-# KasirKu API
+﻿# KasirKu API
 
 REST API kasir sederhana yang dipakai lewat **Postman**: login JWT, kelola produk & stok, catat transaksi tunai multi-item, lihat riwayat, dan ringkasan penjualan harian. Tidak ada web di MVP.
 
-Dokumen lengkap ada di [PRD.md](PRD.md), [DESIGN.md](DESIGN.md), dan [AGENTS.md](AGENTS.md).
+Dokumen lengkap ada di [PRD.md](PRD.md), [DESIGN.md](DESIGN.md), dan [AGENTS.md](AGENTS.md). Untuk panduan latihan langkah demi langkah dari nol, lihat [PANDUAN-LATIHAN.md](PANDUAN-LATIHAN.md).
 
 ## Fitur
 
@@ -75,14 +75,14 @@ $b = New-Object byte[] 32
 
 ## Menjalankan lewat Postman
 
-1. Buka Postman → **Import** → pilih `postman/KasirKu.postman_collection.json`.
+1. Buka Postman â†’ **Import** â†’ pilih `postman/KasirKu.postman_collection.json`.
 2. Pastikan variabel koleksi `baseUrl` = `http://localhost:8080` (bisa diubah di tab **Variables** koleksi).
 3. Jalankan folder berurutan dengan **Collection Runner**, atau cukup klik **Send** mulai dari request paling atas:
-   - `01 Auth` → **Login**, lalu **Me**
-   - `02 Produk` → **Tambah Produk Uji**, **Detail Produk Uji**, **Ubah Produk Uji**, **Cari Produk**, **Daftar Produk**, **Hapus Produk Uji**
-   - `03 Transaksi` → **Buat Transaksi**, **Detail Transaksi**, **Riwayat Transaksi**
-   - `04 Laporan` → **Ringkasan Harian**
-   - `05 Uji Gagal` → **Tanpa Token**, **Password Salah**, **Bayar Kurang**, **Stok Kurang**, **Kode Duplikat**
+   - `01 Auth` â†’ **Login**, lalu **Me**
+   - `02 Produk` â†’ **Tambah Produk Uji**, **Detail Produk Uji**, **Ubah Produk Uji**, **Cari Produk**, **Daftar Produk**, **Hapus Produk Uji**
+   - `03 Transaksi` â†’ **Buat Transaksi**, **Detail Transaksi**, **Riwayat Transaksi**
+   - `04 Laporan` â†’ **Ringkasan Harian**
+   - `05 Uji Gagal` â†’ **Tanpa Token**, **Password Salah**, **Bayar Kurang**, **Stok Kurang**, **Kode Duplikat**
 
 **Login** otomatis menyimpan `token` ke variabel koleksi `{{token}}`, sehingga request lain langsung memakai Bearer token. Tidak perlu menyalin token manual.
 
@@ -104,7 +104,7 @@ Base URL: `http://localhost:8080/api`. Semua endpoint selain `POST /auth/login` 
 
 | Method | Path | Fungsi | Sukses |
 | --- | --- | --- | --- |
-| POST | `/auth/login` | Login `{username, password}` → `{token}` | 200 |
+| POST | `/auth/login` | Login `{username, password}` â†’ `{token}` | 200 |
 | GET | `/auth/me` | Info pemilik token `{username, role}` | 200 |
 | GET | `/products?search=` | Daftar produk / cari kode atau nama | 200 |
 | GET | `/products/{code}` | Detail produk | 200 |
@@ -176,20 +176,20 @@ Tes otomatis mencakup login & token (termasuk kedaluwarsa), `401` tanpa token, C
 
 ```
 .
-├── PRD.md, DESIGN.md, AGENTS.md
-├── postman/KasirKu.postman_collection.json
-├── src/main/java/com/rmn/kasir/
-│   ├── KasirApplication.java
-│   ├── config/        # security, JWT, seeder, clock
-│   ├── controller/    # Auth, Product, Sale
-│   ├── dto/           # request/response record + ApiError
-│   ├── exception/     # ApiException, GlobalExceptionHandler
-│   ├── model/         # AppUser, Product, Sale, SaleItem
-│   ├── repository/    # Spring Data JPA
-│   └── service/       # AuthService, ProductService, SaleService, MyUserDetailsService
-├── src/main/resources/application.properties
-├── src/test/java/com/rmn/kasir/   # tes integrasi MockMvc
-└── src/test/resources/application-test.properties
+â”œâ”€â”€ PRD.md, DESIGN.md, AGENTS.md
+â”œâ”€â”€ postman/KasirKu.postman_collection.json
+â”œâ”€â”€ src/main/java/com/rmn/kasir/
+â”‚   â”œâ”€â”€ KasirApplication.java
+â”‚   â”œâ”€â”€ config/        # security, JWT, seeder, clock
+â”‚   â”œâ”€â”€ controller/    # Auth, Product, Sale
+â”‚   â”œâ”€â”€ dto/           # request/response record + ApiError
+â”‚   â”œâ”€â”€ exception/     # ApiException, GlobalExceptionHandler
+â”‚   â”œâ”€â”€ model/         # AppUser, Product, Sale, SaleItem
+â”‚   â”œâ”€â”€ repository/    # Spring Data JPA
+â”‚   â””â”€â”€ service/       # AuthService, ProductService, SaleService, MyUserDetailsService
+â”œâ”€â”€ src/main/resources/application.properties
+â”œâ”€â”€ src/test/java/com/rmn/kasir/   # tes integrasi MockMvc
+â””â”€â”€ src/test/resources/application-test.properties
 ```
 
 ## Troubleshooting
