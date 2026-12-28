@@ -1,0 +1,891 @@
+{
+  "info": {
+    "_postman_id": "666b34b0-122a-43ab-b0be-54d06b7df104",
+    "name": "KasirKu API",
+    "description": "Koleksi Postman KasirKu API. Jalankan folder 01 Auth sampai 05 Uji Gagal secara berurutan. Login otomatis menyimpan {{token}}, Tambah Produk Uji menyimpan {{productCode}}, dan Buat Transaksi menyimpan {{receiptNumber}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Auth",
+      "description": "Login untuk mendapatkan JWT, lalu cek identitas pemilik token.",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Token tersedia\", function () {",
+                  "    pm.expect(body.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set(\"token\", body.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Login admin seed. Token disimpan otomatis ke variabel koleksi {{token}}.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Me",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Pengguna adalah admin\", function () {",
+                  "    pm.expect(body.username).to.eql(\"admin\");",
+                  "    pm.expect(body.role).to.eql(\"ADMIN\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Memastikan token berlaku dan mengembalikan username serta role."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Produk",
+      "description": "CRUD produk uji dengan kode dinamis, lalu cek produk seed.",
+      "item": [
+        {
+          "name": "Tambah Produk Uji",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"productCode\", \"TST\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Produk uji dibuat dengan kode dinamis\", function () {",
+                  "    pm.expect(body.code).to.eql(pm.collectionVariables.get(\"productCode\"));",
+                  "    pm.expect(body.name).to.eql(\"Produk Uji Postman\");",
+                  "    pm.expect(body.price).to.eql(15000);",
+                  "    pm.expect(body.stock).to.eql(10);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Membuat kode produk unik TST+timestamp agar koleksi bisa dijalankan ulang.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{productCode}}\",\n  \"name\": \"Produk Uji Postman\",\n  \"category\": \"Uji\",\n  \"price\": 15000,\n  \"stock\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Produk Uji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Detail produk sesuai kode\", function () {",
+                  "    pm.expect(body.code).to.eql(pm.collectionVariables.get(\"productCode\"));",
+                  "    pm.expect(body.name).to.eql(\"Produk Uji Postman\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productCode}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ubah Produk Uji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Produk uji sudah diubah\", function () {",
+                  "    pm.expect(body.code).to.eql(pm.collectionVariables.get(\"productCode\"));",
+                  "    pm.expect(body.name).to.eql(\"Produk Uji Diubah\");",
+                  "    pm.expect(body.price).to.eql(17500);",
+                  "    pm.expect(body.stock).to.eql(12);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productCode}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Produk Uji Diubah\",\n  \"category\": \"Uji\",\n  \"price\": 17500,\n  \"stock\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cari Produk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Pencarian menemukan Kopi Susu\", function () {",
+                  "    pm.expect(body).to.be.an(\"array\");",
+                  "    pm.expect(body.some((product) => product.code === \"P001\")).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=kopi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "kopi"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Daftar Produk",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Daftar produk berisi produk seed\", function () {",
+                  "    pm.expect(body).to.be.an(\"array\");",
+                  "    pm.expect(body.length).to.be.at.least(3);",
+                  "    pm.expect(body.some((product) => product.code === \"P001\")).to.be.true;",
+                  "    pm.expect(body.some((product) => product.code === \"P002\")).to.be.true;",
+                  "    pm.expect(body.some((product) => product.code === \"P003\")).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Hapus Produk Uji",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test(\"Body kosong\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productCode}}"
+              ]
+            },
+            "description": "Produk uji belum pernah terjual sehingga boleh dihapus."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Transaksi",
+      "description": "Membuat transaksi tunai dari produk seed, lalu membaca struk dan riwayatnya.",
+      "item": [
+        {
+          "name": "Buat Transaksi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Struk penjualan sesuai perhitungan server\", function () {",
+                  "    pm.expect(body.receiptNumber).to.match(/^TRX-\\d{8}-\\d{6}$/);",
+                  "    pm.expect(body.cashier).to.eql(\"admin\");",
+                  "    pm.expect(body.total).to.eql(29000);",
+                  "    pm.expect(body.paidAmount).to.eql(50000);",
+                  "    pm.expect(body.change).to.eql(21000);",
+                  "    pm.expect(body.items).to.have.lengthOf(2);",
+                  "    pm.expect(body.items[0].productCode).to.eql(\"P001\");",
+                  "    pm.expect(body.items[0].subtotal).to.eql(24000);",
+                  "    pm.expect(body.items[1].productCode).to.eql(\"P003\");",
+                  "    pm.expect(body.items[1].subtotal).to.eql(5000);",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set(\"receiptNumber\", body.receiptNumber);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sales"
+              ]
+            },
+            "description": "Total 29000.00, dibayar 50000.00, kembalian 21000.00. Nomor struk disimpan ke {{receiptNumber}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productCode\": \"P001\",\n      \"qty\": 2\n    },\n    {\n      \"productCode\": \"P003\",\n      \"qty\": 1\n    }\n  ],\n  \"paidAmount\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Detail Transaksi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Detail transaksi sesuai struk\", function () {",
+                  "    pm.expect(body.receiptNumber).to.eql(pm.collectionVariables.get(\"receiptNumber\"));",
+                  "    pm.expect(body.total).to.eql(29000);",
+                  "    pm.expect(body.change).to.eql(21000);",
+                  "    pm.expect(body.items).to.have.lengthOf(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sales/{{receiptNumber}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "{{receiptNumber}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Riwayat Transaksi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Riwayat memuat transaksi yang baru dibuat\", function () {",
+                  "    pm.expect(body).to.be.an(\"array\");",
+                  "    pm.expect(body.some((sale) => sale.receiptNumber === pm.collectionVariables.get(\"receiptNumber\"))).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sales"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Laporan",
+      "description": "Ringkasan penjualan hari ini (zona Asia/Jakarta).",
+      "item": [
+        {
+          "name": "Ringkasan Harian",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Ringkasan harian masuk akal\", function () {",
+                  "    pm.expect(body.date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/);",
+                  "    pm.expect(body.totalTransactions).to.be.at.least(1);",
+                  "    pm.expect(body.totalItemsSold).to.be.at.least(3);",
+                  "    pm.expect(body.totalRevenue).to.be.at.least(29000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sales/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sales",
+                "summary"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Uji Gagal",
+      "description": "Memastikan keamanan, validasi, dan aturan stok bekerja.",
+      "item": [
+        {
+          "name": "Tanpa Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Pesan belum login\", function () {",
+                  "    pm.expect(body.status).to.eql(401);",
+                  "    pm.expect(body.message).to.eql(\"Belum login atau token tidak ada\");",
+                  "    pm.expect(body.path).to.eql(\"/api/products\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Password Salah",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Pesan kredensial salah\", function () {",
+                  "    pm.expect(body.status).to.eql(401);",
+                  "    pm.expect(body.message).to.eql(\"Username atau password salah\");",
+                  "    pm.expect(body.path).to.eql(\"/api/auth/login\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Bayar Kurang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Pesan pembayaran kurang\", function () {",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "    pm.expect(body.message).to.eql(\"Pembayaran kurang dari total: 12000.00\");",
+                  "    pm.expect(body.path).to.eql(\"/api/sales\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productCode\": \"P001\",\n      \"qty\": 1\n    }\n  ],\n  \"paidAmount\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stok Kurang",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Pesan stok kurang\", function () {",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body.message).to.include(\"Stok tidak cukup untuk P003\");",
+                  "    pm.expect(body.path).to.eql(\"/api/sales\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sales"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productCode\": \"P003\",\n      \"qty\": 9999\n    }\n  ],\n  \"paidAmount\": 99999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Kode Duplikat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test(\"Pesan kode duplikat\", function () {",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body.message).to.eql(\"Kode produk sudah dipakai: P001\");",
+                  "    pm.expect(body.path).to.eql(\"/api/products\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"P001\",\n  \"name\": \"Duplikat\",\n  \"category\": \"Uji\",\n  \"price\": 1000,\n  \"stock\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "receiptNumber",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

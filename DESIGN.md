@@ -83,6 +83,7 @@ Semua error memakai bentuk yang sama:
 - `400 Bad Request` — validasi gagal, JSON rusak, qty < 1, daftar item kosong, kode duplikat dalam satu transaksi, `paidAmount` kosong, `paidAmount < total`, hanya salah satu `from`/`to`, `from > to`, format tanggal salah.
 - `401 Unauthorized` — kredensial salah, token tidak ada, rusak, atau kedaluwarsa. Pesan: `Username atau password salah`, `Belum login atau token tidak ada`, `Token tidak valid atau kedaluwarsa`.
 - `404 Not Found` — produk atau struk tidak ada. Contoh: `Produk tidak ditemukan: P999`, `Transaksi tidak ditemukan: TRX-20261228-999999`.
+- `405 Method Not Allowed` — method tidak didukung untuk path tersebut, misalnya `DELETE` atau `PUT` pada `/api/sales/{receiptNumber}`. Pesan: `Method DELETE tidak didukung untuk /api/sales/{receiptNumber}`.
 - `409 Conflict` — kode produk sudah dipakai, produk sudah dipakai transaksi, stok kurang.
 - `500 Internal Server Error` — kesalahan tak terduga; pesan generik, detail hanya di log server.
 
