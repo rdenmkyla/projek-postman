@@ -12,6 +12,8 @@ import com.rmn.kasir.model.Product;
 import com.rmn.kasir.repository.ProductRepository;
 import com.rmn.kasir.repository.UserRepository;
 
+// Mengisi data awal saat aplikasi start: akun admin dan produk contoh.
+// Aman dijalankan berulang karena data dicek dulu sebelum dibuat.
 @Component
 public class DataSeeder implements CommandLineRunner {
 
@@ -29,10 +31,12 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        // Akun default untuk login: admin / 123.
         if (!userRepository.existsByUsername("admin")) {
             userRepository.save(new AppUser("admin", passwordEncoder.encode("123"), "ADMIN"));
         }
 
+        // Produk contoh.
         seedProduct("P001", "Kopi Susu", "Minuman", "12000.00", 50);
         seedProduct("P002", "Roti Coklat", "Makanan", "8000.00", 30);
         seedProduct("P003", "Teh Botol", "Minuman", "5000.00", 40);

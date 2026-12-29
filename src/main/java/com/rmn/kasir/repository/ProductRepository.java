@@ -12,6 +12,8 @@ import com.rmn.kasir.model.Product;
 
 import jakarta.persistence.LockModeType;
 
+// Query database untuk tabel products.
+// findByCodeForUpdate mengunci baris produk saat transaksi agar stok tidak bentrok.
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findByCode(String code);
@@ -22,6 +24,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     List<Product> findByCodeContainingIgnoreCaseOrNameContainingIgnoreCaseOrderByCodeAsc(String code, String name);
 
+    // Dipakai saat membuat transaksi supaya dua pembelian bersamaan tidak membuat stok minus.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Product p where p.code = :code")
     Optional<Product> findByCodeForUpdate(@Param("code") String code);

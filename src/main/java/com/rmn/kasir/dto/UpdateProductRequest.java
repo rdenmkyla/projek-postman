@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+// Body untuk PUT /api/products/{code}; kode produk tidak ikut diubah.
 public record UpdateProductRequest(
         @NotBlank(message = "Nama produk wajib diisi")
         @Size(max = 100, message = "Nama produk maksimal 100 karakter")

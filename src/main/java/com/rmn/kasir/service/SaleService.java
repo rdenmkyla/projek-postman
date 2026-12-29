@@ -28,6 +28,7 @@ import com.rmn.kasir.model.SaleItem;
 import com.rmn.kasir.repository.ProductRepository;
 import com.rmn.kasir.repository.SaleRepository;
 
+// Logika transaksi penjualan, riwayat, dan ringkasan harian.
 @Service
 public class SaleService {
 
@@ -43,6 +44,13 @@ public class SaleService {
         this.clock = clock;
     }
 
+    // Alur buat transaksi:
+    // 1. rapikan kode produk dan tolak item duplikat,
+    // 2. kunci baris produk lalu cek stok,
+    // 3. hitung subtotal, total, dan kembalian di server,
+    // 4. kurangi stok lalu simpan transaksi + item,
+    // 5. buat nomor struk TRX-YYYYMMDD-000001.
+    // Semua langkah ada dalam satu @Transactional; kalau ada error, semuanya dibatalkan.
     @Transactional
     public SaleResponse create(CreateSaleRequest request, String username) {
         Map<String, Integer> quantities = normalizeItems(request.items());
@@ -97,6 +105,7 @@ public class SaleService {
         return SaleResponse.from(sale);
     }
 
+    // Riwayat transaksi. Filter from/to harus diisi berdua; kalau tidak, tampil semua.
     @Transactional(readOnly = true)
     public List<SaleResponse> list(LocalDate from, LocalDate to) {
         List<Sale> sales;
@@ -115,6 +124,7 @@ public class SaleService {
         return sales.stream().map(SaleResponse::from).toList();
     }
 
+    // Detail satu struk berdasarkan nomor struk.
     @Transactional(readOnly = true)
     public SaleResponse get(String receiptNumber) {
         String normalized = receiptNumber.trim().toUpperCase(Locale.ROOT);
@@ -124,6 +134,7 @@ public class SaleService {
         return SaleResponse.from(sale);
     }
 
+    // Ringkasan harian: jumlah transaksi, total item terjual, dan total omzet.
     @Transactional(readOnly = true)
     public SaleSummaryResponse summary(LocalDate date) {
         LocalDate day = date != null ? date : LocalDate.now(clock.withZone(AppConfig.ZONE));
@@ -142,6 +153,7 @@ public class SaleService {
         return new SaleSummaryResponse(day, sales.size(), totalItemsSold, money(totalRevenue));
     }
 
+    // Ubah daftar item menjadi map kode -> qty; kode yang sama dua kali ditolak.
     private Map<String, Integer> normalizeItems(List<SaleItemRequest> items) {
         Map<String, Integer> quantities = new TreeMap<>();
         for (SaleItemRequest item : items) {

@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+// Tabel products. Satu baris = satu barang dengan harga dan stok terkini.
 @Entity
 @Table(name = "products")
 public class Product {

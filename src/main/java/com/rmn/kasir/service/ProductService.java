@@ -17,6 +17,7 @@ import com.rmn.kasir.model.Product;
 import com.rmn.kasir.repository.ProductRepository;
 import com.rmn.kasir.repository.SaleItemRepository;
 
+// Logika produk: pencarian, tambah, ubah, hapus, dan aturan kode unik.
 @Service
 public class ProductService {
 
@@ -31,6 +32,7 @@ public class ProductService {
     @Transactional(readOnly = true)
     public List<ProductResponse> list(String search) {
         List<Product> products;
+        // Kalau search kosong, tampilkan semua produk urut kode.
         if (search == null || search.isBlank()) {
             products = productRepository.findAllByOrderByCodeAsc();
         } else {
@@ -76,6 +78,7 @@ public class ProductService {
     @Transactional
     public void delete(String code) {
         Product product = findProduct(normalizeCode(code));
+        // Produk yang sudah pernah terjual tidak boleh dihapus supaya riwayat tetap valid.
         if (saleItemRepository.existsByProduct_Id(product.getId())) {
             throw new ApiException(HttpStatus.CONFLICT,
                     "Produk sudah dipakai transaksi dan tidak bisa dihapus: " + product.getCode());

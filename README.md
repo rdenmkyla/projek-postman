@@ -1,124 +1,77 @@
-﻿# KasirKu API
+# KasirKu API
 
-REST API kasir sederhana yang dipakai lewat **Postman**: login JWT, kelola produk & stok, catat transaksi tunai multi-item, lihat riwayat, dan ringkasan penjualan harian. Tidak ada web di MVP.
-
-Dokumen lengkap ada di [PRD.md](PRD.md), [DESIGN.md](DESIGN.md), dan [AGENTS.md](AGENTS.md). Untuk panduan latihan langkah demi langkah dari nol, lihat [PANDUAN-LATIHAN.md](PANDUAN-LATIHAN.md).
+REST API kasir sederhana untuk tugas kuliah. Semua fitur dipakai lewat **Postman**: login admin, kelola produk dan stok, catat transaksi tunai, lihat riwayat, dan ringkasan penjualan harian. Tidak ada halaman web.
 
 ## Fitur
 
-- Login admin dengan JWT (Bearer token), semua endpoint selain login wajib token.
-- CRUD produk berdasarkan `code`, pencarian kode/nama, validasi, dan stok tidak boleh minus.
-- Transaksi tunai multi-item: server menghitung total & kembalian, memotong stok dalam satu transaksi database, dan menyimpan snapshot harga.
-- Struk digital dengan nomor unik `TRX-YYYYMMDD-000001`, riwayat, filter tanggal, detail struk, dan ringkasan harian.
-- Koleksi Postman siap impor (`postman/KasirKu.postman_collection.json`) berisi 17 request dengan tes otomatis dan rantai variabel (`token`, `productCode`, `receiptNumber`).
+- Login admin dengan JWT (token berlaku 1 jam), semua endpoint selain login wajib memakai token.
+- CRUD produk berdasarkan kode, pencarian kode/nama, validasi, dan stok tidak boleh minus.
+- Transaksi tunai multi-item: total dan kembalian dihitung server, stok berkurang otomatis, nomor struk unik `TRX-YYYYMMDD-000001`.
+- Riwayat transaksi (bisa filter tanggal), detail struk, dan ringkasan harian.
+- Format error JSON sama untuk semua endpoint.
 
 ## Teknologi
 
-- Spring Boot 3.5.16 (Java target 21, dikompilasi dengan JDK 25)
+- Java 21 (dikompilasi dengan JDK 25), Spring Boot 3.5.16
 - Spring Web, Spring Data JPA, Spring Security, Bean Validation
-- MySQL / MariaDB (driver MySQL Connector/J)
-- JJWT 0.12.5
-- H2 in-memory untuk tes otomatis
-- Maven Wrapper (tidak perlu install Maven)
+- MySQL/MariaDB, JJWT 0.12.5
+- Maven Wrapper (`mvnw.cmd`), H2 untuk tes otomatis
+- Koleksi Postman di `postman/KasirKu.postman_collection.json`
 
-## Prasyarat
+## Cara menjalankan
 
-- JDK 21 atau lebih baru (proyek diuji dengan JDK 25)
-- MySQL 8 atau MariaDB 10.4+ yang berjalan (XAMPP/Laragon juga bisa)
-- Postman (opsional: Newman untuk menjalankan koleksi dari terminal)
+Prasyarat: JDK 21+ dan MySQL/MariaDB yang sedang jalan.
 
-## Menjalankan
+1. Nyalakan MySQL. Di komputer ini dipakai MariaDB XAMPP di port **3307** (XAMPP Control Panel -> Start MySQL). Jangan nyalakan MySQL Laragon karena port 3306 dipakai MySQL80.
+2. Jalankan aplikasi dari root proyek:
 
-```powershell
-git clone https://github.com/rdenmkyla/projek-postman.git
-cd projek-postman
-Copy-Item .env.example .env
-# edit .env sesuai MySQL lokalmu
-.\mvnw.cmd spring-boot:run
-```
+   ```powershell
+   .\mvnw.cmd spring-boot:run
+   ```
 
-Git Bash / macOS / Linux:
+3. Tunggu sampai muncul `Tomcat started on port 8080` dan `Started KasirApplication`.
 
-```bash
-cp .env.example .env
-# edit .env
-./mvnw spring-boot:run
-```
+Saat pertama kali jalan, aplikasi otomatis membuat database `dbkasir`, tabel, akun `admin` / `123`, dan produk contoh:
 
-Aplikasi berjalan di `http://localhost:8080`. Saat pertama kali start, aplikasi otomatis:
+| Kode | Nama | Kategori | Harga | Stok |
+| --- | --- | --- | --- | --- |
+| P001 | Kopi Susu | Minuman | 12000 | 50 |
+| P002 | Roti Coklat | Makanan | 8000 | 30 |
+| P003 | Teh Botol | Minuman | 5000 | 40 |
 
-1. Membuat database `dbkasir` (lewat `createDatabaseIfNotExist=true`).
-2. Membuat tabel `users`, `products`, `sales`, `sale_items`.
-3. Mengisi data seed: admin `admin` / `123`, serta produk `P001` Kopi Susu (12000, stok 50), `P002` Roti Coklat (8000, stok 30), `P003` Teh Botol (5000, stok 40).
+Konfigurasi lokal ada di `.env` (tidak ikut Git). Contohnya ada di `.env.example`.
 
-> Jika MySQL-mu memakai port lain (misalnya XAMPP/MariaDB di `3307`), ganti angka port di `DB_URL` pada `.env`. Jika password root tidak kosong, isi `DB_PASSWORD`.
+| Variabel | Keterangan |
+| --- | --- |
+| `DB_URL` | JDBC URL database. Port disesuaikan dengan MySQL yang dipakai (XAMPP = 3307). |
+| `DB_USERNAME` / `DB_PASSWORD` | Kredensial MySQL. XAMPP default: `root` tanpa password. |
+| `JWT_SECRET` | Base64 minimal 32 byte untuk menandatangani token. |
+| `JWT_EXPIRATION_MS` | Masa berlaku token dalam milidetik (default 3600000 = 1 jam). |
 
-### Konfigurasi `.env`
-
-| Variabel | Wajib | Keterangan |
-| --- | --- | --- |
-| `DB_URL` | Ya | JDBC URL, default di `.env.example`: `jdbc:mysql://localhost:3306/dbkasir?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta&characterEncoding=utf8` |
-| `DB_USERNAME` | Ya | Default `root` |
-| `DB_PASSWORD` | Tidak | Kosongkan jika root tanpa password |
-| `JWT_SECRET` | Ya | Base64, minimal 32 byte |
-| `JWT_EXPIRATION_MS` | Tidak | Default `3600000` (1 jam) |
-
-Membuat `JWT_SECRET` baru di PowerShell:
+Reset data ke kondisi bersih: hentikan aplikasi, hapus database, lalu jalankan lagi.
 
 ```powershell
-$b = New-Object byte[] 32
-[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
-[Convert]::ToBase64String($b)
+& 'C:\xampp\mysql\bin\mysql.exe' -h 127.0.0.1 -P 3307 -u root -e "DROP DATABASE IF EXISTS dbkasir;"
 ```
 
-`.env` sudah masuk `.gitignore`; jangan pernah di-commit.
+## Cara pakai di Postman
 
-## Menjalankan lewat Postman
+1. Buka Postman -> **Import** -> pilih `postman/KasirKu.postman_collection.json`.
+2. Buka koleksi **KasirKu API** -> tab **Variables**, pastikan `baseUrl` = `http://localhost:8080`.
+3. Jalankan request dari folder paling atas:
+   - `01 Auth`: **Login** (token otomatis disimpan ke `{{token}}`), lalu **Me**.
+   - `02 Produk`: Tambah Produk Uji, Detail, Ubah, Cari, Daftar, Hapus Produk Uji.
+   - `03 Transaksi`: Buat Transaksi, Detail Transaksi, Riwayat Transaksi.
+   - `04 Laporan`: Ringkasan Harian.
+   - `05 Uji Gagal`: Tanpa Token, Password Salah, Bayar Kurang, Stok Kurang, Kode Duplikat.
+4. Atau klik kanan koleksi -> **Run collection** untuk menjalankan semuanya (17 request, 34 assertion).
 
-1. Buka Postman â†’ **Import** â†’ pilih `postman/KasirKu.postman_collection.json`.
-2. Pastikan variabel koleksi `baseUrl` = `http://localhost:8080` (bisa diubah di tab **Variables** koleksi).
-3. Jalankan folder berurutan dengan **Collection Runner**, atau cukup klik **Send** mulai dari request paling atas:
-   - `01 Auth` â†’ **Login**, lalu **Me**
-   - `02 Produk` â†’ **Tambah Produk Uji**, **Detail Produk Uji**, **Ubah Produk Uji**, **Cari Produk**, **Daftar Produk**, **Hapus Produk Uji**
-   - `03 Transaksi` â†’ **Buat Transaksi**, **Detail Transaksi**, **Riwayat Transaksi**
-   - `04 Laporan` â†’ **Ringkasan Harian**
-   - `05 Uji Gagal` â†’ **Tanpa Token**, **Password Salah**, **Bayar Kurang**, **Stok Kurang**, **Kode Duplikat**
+Catatan:
+- Login dulu sebelum request lain, karena request lain memakai header `Authorization: Bearer {{token}}`.
+- Setiap kali `Buat Transaksi` dijalankan, stok P001 berkurang 2 dan P003 berkurang 1. Reset database kalau stok habis.
+- Untuk request manual di luar koleksi, isi URL lengkap dan header Authorization dengan token hasil login.
 
-**Login** otomatis menyimpan `token` ke variabel koleksi `{{token}}`, sehingga request lain langsung memakai Bearer token. Tidak perlu menyalin token manual.
-
-### Menjalankan dari terminal (opsional)
-
-```powershell
-npx.cmd --yes newman run postman\KasirKu.postman_collection.json --color off
-```
-
-Di Git Bash / macOS / Linux: `npx --yes newman run postman/KasirKu.postman_collection.json --color off`.
-
-Hasil yang diharapkan: **17 requests, 34 assertions, 0 failed**.
-
-> Catatan: `03 Transaksi` memakai stok produk seed. Jika koleksi dijalankan berulang kali, stok `P001`/`P003` akan berkurang. Untuk mengulang dari kondisi bersih, hapus database `dbkasir` lalu restart aplikasi.
-
-## Endpoint
-
-Base URL: `http://localhost:8080/api`. Semua endpoint selain `POST /auth/login` membutuhkan header `Authorization: Bearer <token>`.
-
-| Method | Path | Fungsi | Sukses |
-| --- | --- | --- | --- |
-| POST | `/auth/login` | Login `{username, password}` â†’ `{token}` | 200 |
-| GET | `/auth/me` | Info pemilik token `{username, role}` | 200 |
-| GET | `/products?search=` | Daftar produk / cari kode atau nama | 200 |
-| GET | `/products/{code}` | Detail produk | 200 |
-| POST | `/products` | Tambah produk | 201 |
-| PUT | `/products/{code}` | Ubah `name`, `category`, `price`, `stock` | 200 |
-| DELETE | `/products/{code}` | Hapus produk yang belum pernah terjual | 204 |
-| POST | `/sales` | Buat transaksi tunai | 201 |
-| GET | `/sales?from=&to=` | Riwayat transaksi (`from` & `to` diisi berdua atau tidak sama sekali) | 200 |
-| GET | `/sales/{receiptNumber}` | Detail struk | 200 |
-| GET | `/sales/summary?date=YYYY-MM-DD` | Ringkasan harian (default hari ini, Asia/Jakarta) | 200 |
-
-### Contoh transaksi
-
-`POST /api/sales`
+Contoh body `POST /api/sales`:
 
 ```json
 {
@@ -130,26 +83,29 @@ Base URL: `http://localhost:8080/api`. Semua endpoint selain `POST /auth/login` 
 }
 ```
 
-Respons `201 Created`:
+Total 24000 + 5000 = 29000, kembalian 21000.
 
-```json
-{
-  "receiptNumber": "TRX-20261228-000001",
-  "createdAt": "2026-12-28T14:05:00",
-  "cashier": "admin",
-  "items": [
-    { "productCode": "P001", "productName": "Kopi Susu", "unitPrice": 12000.00, "qty": 2, "subtotal": 24000.00 },
-    { "productCode": "P003", "productName": "Teh Botol", "unitPrice": 5000.00, "qty": 1, "subtotal": 5000.00 }
-  ],
-  "total": 29000.00,
-  "paidAmount": 50000.00,
-  "change": 21000.00
-}
-```
+## Endpoint
 
-### Format error
+Base URL: `http://localhost:8080/api`. Semua endpoint selain login butuh token.
 
-Semua error memakai bentuk yang sama:
+| Method | Path | Fungsi | Sukses |
+| --- | --- | --- | --- |
+| POST | `/auth/login` | Login `{username, password}` | 200 |
+| GET | `/auth/me` | Info user yang login | 200 |
+| GET | `/products?search=` | Daftar/cari produk | 200 |
+| GET | `/products/{code}` | Detail produk | 200 |
+| POST | `/products` | Tambah produk | 201 |
+| PUT | `/products/{code}` | Ubah `name`, `category`, `price`, `stock` | 200 |
+| DELETE | `/products/{code}` | Hapus produk yang belum pernah terjual | 204 |
+| POST | `/sales` | Buat transaksi tunai | 201 |
+| GET | `/sales?from=&to=` | Riwayat (from dan to diisi berdua) | 200 |
+| GET | `/sales/{receiptNumber}` | Detail struk | 200 |
+| GET | `/sales/summary?date=` | Ringkasan harian | 200 |
+
+Status error yang mungkin: `400` validasi/pembayaran kurang, `401` kredensial/token, `404` data tidak ada, `405` method tidak didukung (transaksi tidak bisa diubah/dihapus), `409` duplikat/stok kurang/produk sudah terjual, `500` error server.
+
+Contoh respons error:
 
 ```json
 {
@@ -160,54 +116,56 @@ Semua error memakai bentuk yang sama:
 }
 ```
 
-Status yang mungkin: `400` validasi/uang kurang, `401` kredensial/token, `404` produk/transaksi tidak ada, `405` method tidak didukung (transaksi tidak bisa diubah/dihapus), `409` duplikat/stok kurang/produk sudah terjual, `500` kesalahan server.
+## Struktur proyek dan cara mengubah
 
-## Tes & Build
+```
+src/main/java/com/rmn/kasir/
+  KasirApplication.java   titik masuk aplikasi
+  config/                 keamanan JWT, seeder data awal, zona waktu
+  controller/             daftar endpoint (Auth, Product, Sale)
+  dto/                    bentuk request dan response JSON
+  exception/              ApiException dan GlobalExceptionHandler
+  model/                  entity tabel (AppUser, Product, Sale, SaleItem)
+  repository/             query Spring Data JPA
+  service/                logika bisnis (AuthService, ProductService, SaleService)
+src/main/resources/application.properties
+src/test/java/com/rmn/kasir/   tes integrasi MockMvc
+postman/KasirKu.postman_collection.json
+```
+
+Kalau mau mengubah sesuatu, biasanya di sini:
+
+| Mau ubah apa | File yang diedit |
+| --- | --- |
+| Tambah/ubah URL endpoint | `controller/*.java` |
+| Ubah cara hitung total, kembalian, potong stok | `service/SaleService.java` |
+| Ubah aturan produk, kode unik, hapus produk | `service/ProductService.java` |
+| Ubah validasi field request (wajib, min, max) | `dto/*Request.java` |
+| Ubah pesan error | `service/*.java` atau `exception/GlobalExceptionHandler.java` |
+| Ubah kolom/nama tabel database | `model/*.java` (Hibernate otomatis update tabel) |
+| Ubah akun admin atau produk awal | `config/DataSeeder.java` lalu reset database |
+| Ubah port aplikasi atau konfigurasi DB/JWT | `.env` dan `src/main/resources/application.properties` |
+| Ubah masa berlaku token | `JWT_EXPIRATION_MS` di `.env` |
+| Ubah request di Postman | Edit di aplikasi Postman lalu Export, atau edit JSON koleksinya |
+
+Setelah mengubah kode Java, hentikan aplikasi di terminal (Ctrl+C) lalu jalankan lagi `.\mvnw.cmd spring-boot:run`. Jangan mengedit folder `target/` karena isinya hasil build.
+
+## Tes dan build
 
 ```powershell
-.\mvnw.cmd test                 # 27 tes integrasi (H2 in-memory)
-.\mvnw.cmd clean package        # build JAR + jalankan tes
-java -jar target\kasirku-api-0.0.1-SNAPSHOT.jar
-```
-
-Tes otomatis mencakup login & token (termasuk kedaluwarsa), `401` tanpa token, CRUD produk, validasi, duplikat `409`, hapus produk terjual `409`, transaksi sukses, uang pas, kembalian, stok berkurang, rollback saat stok kurang/produk tidak ada, bayar kurang, duplikat item, filter tanggal, ringkasan harian, dan transaksi yang tidak bisa diubah/dihapus.
-
-## Struktur Proyek
-
-```
-.
-â”œâ”€â”€ PRD.md, DESIGN.md, AGENTS.md
-â”œâ”€â”€ postman/KasirKu.postman_collection.json
-â”œâ”€â”€ src/main/java/com/rmn/kasir/
-â”‚   â”œâ”€â”€ KasirApplication.java
-â”‚   â”œâ”€â”€ config/        # security, JWT, seeder, clock
-â”‚   â”œâ”€â”€ controller/    # Auth, Product, Sale
-â”‚   â”œâ”€â”€ dto/           # request/response record + ApiError
-â”‚   â”œâ”€â”€ exception/     # ApiException, GlobalExceptionHandler
-â”‚   â”œâ”€â”€ model/         # AppUser, Product, Sale, SaleItem
-â”‚   â”œâ”€â”€ repository/    # Spring Data JPA
-â”‚   â””â”€â”€ service/       # AuthService, ProductService, SaleService, MyUserDetailsService
-â”œâ”€â”€ src/main/resources/application.properties
-â”œâ”€â”€ src/test/java/com/rmn/kasir/   # tes integrasi MockMvc
-â””â”€â”€ src/test/resources/application-test.properties
+.\mvnw.cmd test          # 27 tes integrasi (H2 in-memory)
+.\mvnw.cmd clean package # build JAR ke target/kasirku-api-0.0.1-SNAPSHOT.jar
 ```
 
 ## Troubleshooting
 
-| Gejala | Penyebab & solusi |
+| Masalah | Penyebab dan solusi |
 | --- | --- |
-| `Communications link failure` | MySQL/MariaDB tidak berjalan atau port salah. Cek `DB_URL` di `.env` (XAMPP umumnya `3307`). |
-| `Access denied for user` | `DB_USERNAME`/`DB_PASSWORD` tidak cocok. |
-| `Could not resolve placeholder 'JWT_SECRET'` | `.env` belum dibuat atau `JWT_SECRET` kosong. Salin dari `.env.example`. |
-| `WeakKeyException` / `Illegal base64 character` | `JWT_SECRET` bukan Base64 atau kurang dari 32 byte. Buat ulang dengan perintah di atas. |
-| `Port 8080 was already in use` | Hentikan aplikasi lain di port 8080, atau set `SERVER_PORT=8081` di `.env` lalu ubah `baseUrl` di Postman. |
-| Warning `HHH000511 ... MySQLDialect` saat memakai XAMPP/MariaDB | Hanya peringatan dialek. Jika ingin log bersih, jalankan JAR dengan `java -Dspring.jpa.database-platform=org.hibernate.dialect.MariaDBDialect -jar target\kasirku-api-0.0.1-SNAPSHOT.jar`. |
-| Postman `Could not send request` | Aplikasi belum berjalan di `http://localhost:8080` atau `baseUrl` koleksi salah. |
+| `BUILD FAILURE` dan `Unable to determine Dialect` | MySQL di port `.env` belum jalan. Nyalakan XAMPP MySQL dulu. |
+| `Port 8080 was already in use` | Masih ada aplikasi KasirKu lain yang jalan. Tutup terminal lamanya. |
+| Postman `Could not send request` | Aplikasi belum jalan di port 8080. |
+| `401` di request selain Login | Belum login atau token kedaluwarsa. Jalankan Login lagi. |
+| `400 Format JSON tidak valid` | Cek koma/kurung di body JSON dan pastikan Body -> raw -> JSON. |
+| MySQL XAMPP gagal start di XAMPP Control Panel | Pastikan tidak ada proses mysqld manual yang masih memakai port 3307, lalu Start lagi. |
 
-Untuk mereset data: hentikan aplikasi, hapus database `dbkasir` (mis. `DROP DATABASE dbkasir;`), lalu jalankan ulang aplikasi.
-
-## Catatan
-
-- Akun `admin` / `123` hanya untuk latihan lokal; ganti untuk pemakaian nyata.
-- Web/dashboard tidak termasuk MVP. Backend sudah REST API sehingga web bisa ditambahkan nanti tanpa membongkar kontrak.
-- Lihat [DESIGN.md](DESIGN.md) untuk kontrak lengkap dan [PRD.md](PRD.md) untuk daftar yang sengaja tidak dikerjakan (diskon, pajak, QRIS, refund, multi-user, dll.).
+Catatan: akun `admin` / `123` hanya untuk latihan lokal.

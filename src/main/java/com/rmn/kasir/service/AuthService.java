@@ -13,6 +13,7 @@ import com.rmn.kasir.exception.ApiException;
 import com.rmn.kasir.model.AppUser;
 import com.rmn.kasir.repository.UserRepository;
 
+// Logika login: cocokkan password dengan hash di database, lalu buat token JWT.
 @Service
 public class AuthService {
 

@@ -13,6 +13,8 @@ import com.rmn.kasir.dto.ApiError;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+// Menulis error 401/403 dalam bentuk JSON dari dalam Spring Security,
+// supaya formatnya sama dengan error dari controller.
 @Component
 public class SecurityErrorWriter {
 

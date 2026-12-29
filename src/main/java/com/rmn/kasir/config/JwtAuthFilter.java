@@ -18,6 +18,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+// Filter yang membaca token Bearer di header Authorization.
+// Kalau token valid, data user dipasang ke SecurityContext agar request dianggap sudah login.
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 

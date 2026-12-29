@@ -14,6 +14,7 @@ import com.rmn.kasir.service.AuthService;
 
 import jakarta.validation.Valid;
 
+// Endpoint autentikasi: login dan cek user yang sedang login.
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -24,11 +25,13 @@ public class AuthController {
         this.authService = authService;
     }
 
+    // POST /api/auth/login
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody AuthRequest request) {
         return authService.login(request);
     }
 
+    // GET /api/auth/me (butuh token)
     @GetMapping("/me")
     public MeResponse me(Authentication authentication) {
         return authService.me(authentication.getName());

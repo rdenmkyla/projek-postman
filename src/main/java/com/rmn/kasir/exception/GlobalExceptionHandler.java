@@ -19,6 +19,7 @@ import com.rmn.kasir.dto.ApiError;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+// Menangkap semua exception dan mengubahnya menjadi JSON {status, error, message, path}.
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

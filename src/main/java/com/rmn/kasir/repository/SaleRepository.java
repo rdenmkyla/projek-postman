@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.rmn.kasir.model.Sale;
 
+// Query tabel sales: detail struk, riwayat, dan laporan harian.
 public interface SaleRepository extends JpaRepository<Sale, Long> {
 
     Optional<Sale> findByReceiptNumber(String receiptNumber);

@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+// Tabel users. Password yang disimpan adalah hash BCrypt, bukan teks asli.
 @Entity
 @Table(name = "users")
 public class AppUser {

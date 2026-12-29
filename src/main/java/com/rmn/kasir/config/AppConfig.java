@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+// Pengaturan umum: zona waktu WIB dipakai untuk tanggal transaksi dan laporan.
 @Configuration
 public class AppConfig {
 

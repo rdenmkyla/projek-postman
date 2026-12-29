@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.rmn.kasir.model.AppUser;
 import com.rmn.kasir.repository.UserRepository;
 
+// Mengambil data user untuk Spring Security (dipakai saat memvalidasi token).
 @Service
 public class MyUserDetailsService implements UserDetailsService {
 

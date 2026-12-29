@@ -11,6 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+// Aturan keamanan: /api/auth/login boleh diakses tanpa token, endpoint lain wajib login.
+// Kalau token tidak ada, responsnya JSON 401 dengan format yang sama seperti error lain.
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {

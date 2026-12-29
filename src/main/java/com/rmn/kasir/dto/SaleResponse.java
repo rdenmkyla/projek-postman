@@ -8,6 +8,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.rmn.kasir.model.Sale;
 
+// Bentuk respons struk digital untuk transaksi.
 public record SaleResponse(
         String receiptNumber,
 

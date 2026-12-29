@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
+// Body untuk POST /api/sales. Harga dan total dihitung di server, bukan dari client.
 public record CreateSaleRequest(
         @NotEmpty(message = "Daftar item wajib diisi")
         List<@NotNull(message = "Item tidak boleh kosong") @Valid SaleItemRequest> items,

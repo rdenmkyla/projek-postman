@@ -11,6 +11,8 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
+// Membuat dan memeriksa JWT. Secret dan masa berlaku diambil dari .env
+// (JWT_SECRET dan JWT_EXPIRATION_MS).
 @Component
 public class JwtUtil {
 
@@ -23,6 +25,7 @@ public class JwtUtil {
         this.expirationMs = expirationMs;
     }
 
+    // Token menyimpan username sebagai subject, waktu terbit, dan waktu kedaluwarsa.
     public String generateToken(String username) {
         long now = System.currentTimeMillis();
         return Jwts.builder()

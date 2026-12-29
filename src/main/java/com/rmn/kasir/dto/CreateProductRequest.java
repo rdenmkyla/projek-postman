@@ -10,6 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+// Body untuk POST /api/products.
 public record CreateProductRequest(
         @NotBlank(message = "Kode produk wajib diisi")
         @Size(max = 20, message = "Kode produk maksimal 20 karakter")

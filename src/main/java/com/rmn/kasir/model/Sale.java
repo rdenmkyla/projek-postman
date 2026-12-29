@@ -15,6 +15,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
+// Tabel sales. Menyimpan data utama struk; daftar barangnya ada di SaleItem.
 @Entity
 @Table(name = "sales")
 public class Sale {

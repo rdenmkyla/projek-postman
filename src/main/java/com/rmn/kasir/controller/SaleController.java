@@ -32,6 +32,7 @@ public class SaleController {
         this.saleService = saleService;
     }
 
+    // POST /api/sales (semua item dalam satu transaksi)
     @PostMapping
     public ResponseEntity<SaleResponse> create(@Valid @RequestBody CreateSaleRequest request,
                                                Authentication authentication) {
@@ -39,6 +40,7 @@ public class SaleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // GET /api/sales?from=YYYY-MM-DD&to=YYYY-MM-DD (filter tanggal opsional)
     @GetMapping
     public List<SaleResponse> list(
             @RequestParam(required = false)
@@ -48,6 +50,7 @@ public class SaleController {
         return saleService.list(from, to);
     }
 
+    // GET /api/sales/summary?date=YYYY-MM-DD (default hari ini)
     @GetMapping("/summary")
     public SaleSummaryResponse summary(
             @RequestParam(required = false)
@@ -55,6 +58,7 @@ public class SaleController {
         return saleService.summary(date);
     }
 
+    // GET /api/sales/{receiptNumber}
     @GetMapping("/{receiptNumber}")
     public SaleResponse get(@PathVariable String receiptNumber) {
         return saleService.get(receiptNumber);

@@ -12,6 +12,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+// Tabel sale_items. Nama dan harga produk disalin (snapshot) saat transaksi,
+// jadi struk lama tidak berubah walaupun produknya nanti diubah.
 @Entity
 @Table(name = "sale_items")
 public class SaleItem {
