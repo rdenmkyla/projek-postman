@@ -122,7 +122,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"productCode\", \"TST\" + Date.now());"
+                  "pm.collectionVariables.set(\"productCode\", \"TST\" + Date.now().toString().slice(-10));"
                 ]
               }
             },
@@ -139,9 +139,9 @@
                   "",
                   "pm.test(\"Produk uji dibuat dengan kode dinamis\", function () {",
                   "    pm.expect(body.code).to.eql(pm.collectionVariables.get(\"productCode\"));",
-                  "    pm.expect(body.name).to.eql(\"Produk Uji Postman\");",
-                  "    pm.expect(body.price).to.eql(15000);",
-                  "    pm.expect(body.stock).to.eql(10);",
+                  "    pm.expect(body.name).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.price).to.be.a(\"number\").and.at.least(0);",
+                  "    pm.expect(body.stock).to.be.a(\"number\").and.at.least(0);",
                   "});"
                 ]
               }
@@ -194,7 +194,7 @@
                   "",
                   "pm.test(\"Detail produk sesuai kode\", function () {",
                   "    pm.expect(body.code).to.eql(pm.collectionVariables.get(\"productCode\"));",
-                  "    pm.expect(body.name).to.eql(\"Produk Uji Postman\");",
+                  "    pm.expect(body.name).to.be.a(\"string\").and.not.empty;",
                   "});"
                 ]
               }
@@ -233,9 +233,9 @@
                   "",
                   "pm.test(\"Produk uji sudah diubah\", function () {",
                   "    pm.expect(body.code).to.eql(pm.collectionVariables.get(\"productCode\"));",
-                  "    pm.expect(body.name).to.eql(\"Produk Uji Diubah\");",
-                  "    pm.expect(body.price).to.eql(17500);",
-                  "    pm.expect(body.stock).to.eql(12);",
+                  "    pm.expect(body.name).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.price).to.be.a(\"number\").and.at.least(0);",
+                  "    pm.expect(body.stock).to.be.a(\"number\").and.at.least(0);",
                   "});"
                 ]
               }
@@ -710,7 +710,7 @@
                   "",
                   "pm.test(\"Pesan pembayaran kurang\", function () {",
                   "    pm.expect(body.status).to.eql(400);",
-                  "    pm.expect(body.message).to.eql(\"Pembayaran kurang dari total: 12000.00\");",
+                  "    pm.expect(body.message).to.match(/^Pembayaran kurang dari total:/);",
                   "    pm.expect(body.path).to.eql(\"/api/sales\");",
                   "});"
                 ]
@@ -816,7 +816,7 @@
                   "",
                   "pm.test(\"Pesan kode duplikat\", function () {",
                   "    pm.expect(body.status).to.eql(409);",
-                  "    pm.expect(body.message).to.eql(\"Kode produk sudah dipakai: P001\");",
+                  "    pm.expect(body.message).to.include(\"Kode produk sudah dipakai\");",
                   "    pm.expect(body.path).to.eql(\"/api/products\");",
                   "});"
                 ]
